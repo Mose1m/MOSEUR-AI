@@ -50,31 +50,25 @@ jobs:
 
       - name: Normalize Android source paths
         run: |
-          mkdir -p app/src/main/java/com/moseur/nexusai
+          mkdir -p app/src/main/java/com/moseur/nexusai app/src/main/res/xml app/src/main/res/values
 
-          if [ ! -f app/src/main/AndroidManifest.xml ]; then
-            MANIFEST=$(find . -name "AndroidManifest.xml" -not -path "./.git/*" | head -n 1)
-            if [ -n "$MANIFEST" ]; then
-              echo "Copying $MANIFEST -> app/src/main/AndroidManifest.xml"
-              cp "$MANIFEST" app/src/main/AndroidManifest.xml
+          for pair in \
+            "AndroidManifest.xml:app/src/main/AndroidManifest.xml" \
+            "VoiceCommandEngine.kt:app/src/main/java/com/moseur/nexusai/VoiceCommandEngine.kt" \
+            "NexusServices.kt:app/src/main/java/com/moseur/nexusai/NexusServices.kt" \
+            "MainActivity.kt:app/src/main/java/com/moseur/nexusai/MainActivity.kt" \
+            "accessibility_service_config.xml:app/src/main/res/xml/accessibility_service_config.xml" \
+            "strings.xml:app/src/main/res/values/strings.xml"; do
+            NAME="${pair%%:*}"
+            DEST="${pair#*:}"
+            if [ ! -f "$DEST" ]; then
+              FOUND=$(find . -name "$NAME" -not -path "./.git/*" | head -n 1)
+              if [ -n "$FOUND" ]; then
+                echo "Copying $FOUND -> $DEST"
+                cp "$FOUND" "$DEST"
+              fi
             fi
-          fi
-
-          if [ ! -f app/src/main/java/com/moseur/nexusai/VoiceCommandEngine.kt ]; then
-            ENGINE=$(find . -name "VoiceCommandEngine.kt" -not -path "./.git/*" | head -n 1)
-            if [ -n "$ENGINE" ]; then
-              echo "Copying $ENGINE -> app/src/main/java/com/moseur/nexusai/VoiceCommandEngine.kt"
-              cp "$ENGINE" app/src/main/java/com/moseur/nexusai/VoiceCommandEngine.kt
-            fi
-          fi
-
-          if [ ! -f app/src/main/java/com/moseur/nexusai/MainActivity.kt ]; then
-            MAIN=$(find . -name "MainActivity.kt" -not -path "./.git/*" | head -n 1)
-            if [ -n "$MAIN" ]; then
-              echo "Copying $MAIN -> app/src/main/java/com/moseur/nexusai/MainActivity.kt"
-              cp "$MAIN" app/src/main/java/com/moseur/nexusai/MainActivity.kt
-            fi
-          fi
+          done
 
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MOSEUR AI</string>
+    <string name="accessibility_description">MOSEUR AI uses Accessibility only when you enable it, so you can control your phone hands-free by voice (Home, Back, Scroll, Screen Read, and confirmed WhatsApp sending).</string>
+</resources>

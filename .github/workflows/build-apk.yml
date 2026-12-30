@@ -48,6 +48,34 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Normalize Android source paths
+        run: |
+          mkdir -p app/src/main/java/com/moseur/nexusai
+
+          if [ ! -f app/src/main/AndroidManifest.xml ]; then
+            MANIFEST=$(find . -name "AndroidManifest.xml" -not -path "./.git/*" | head -n 1)
+            if [ -n "$MANIFEST" ]; then
+              echo "Copying $MANIFEST -> app/src/main/AndroidManifest.xml"
+              cp "$MANIFEST" app/src/main/AndroidManifest.xml
+            fi
+          fi
+
+          if [ ! -f app/src/main/java/com/moseur/nexusai/VoiceCommandEngine.kt ]; then
+            ENGINE=$(find . -name "VoiceCommandEngine.kt" -not -path "./.git/*" | head -n 1)
+            if [ -n "$ENGINE" ]; then
+              echo "Copying $ENGINE -> app/src/main/java/com/moseur/nexusai/VoiceCommandEngine.kt"
+              cp "$ENGINE" app/src/main/java/com/moseur/nexusai/VoiceCommandEngine.kt
+            fi
+          fi
+
+          if [ ! -f app/src/main/java/com/moseur/nexusai/MainActivity.kt ]; then
+            MAIN=$(find . -name "MainActivity.kt" -not -path "./.git/*" | head -n 1)
+            if [ -n "$MAIN" ]; then
+              echo "Copying $MAIN -> app/src/main/java/com/moseur/nexusai/MainActivity.kt"
+              cp "$MAIN" app/src/main/java/com/moseur/nexusai/MainActivity.kt
+            fi
+          fi
+
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
